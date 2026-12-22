@@ -1,5 +1,5 @@
 from islamic_agentic_rag.config.configrations import settings
-from islamic_agentic_rag.retrieval.embedding import EmbeddingModel
+from islamic_agentic_rag.retrieval.embedding_sentence_transformer import LocalGemmaEmbeddingModel
 from islamic_agentic_rag.retrieval.document_loader import DocumentLoader
 from islamic_agentic_rag.retrieval.tashkel_normalizer import TashkeelNormalizer
 from islamic_agentic_rag.retrieval.vector_store import VectorStore
@@ -16,10 +16,7 @@ async def main():
 
     chunker = Chunker()
 
-    embedding_model = EmbeddingModel(
-        model_name=settings.EMBEDDING_MODEL_NAME,
-        api_key=settings.MODEL_API_KEY
-    )
+    embedding_model = LocalGemmaEmbeddingModel()
 
     vector_store = VectorStore(
         persist_directory=settings.RETRIEVAL_PERSIST_DIRECTORY,

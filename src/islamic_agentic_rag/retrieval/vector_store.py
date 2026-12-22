@@ -1,3 +1,4 @@
+
 import hashlib
 from typing import Any
 import chromadb
@@ -27,18 +28,24 @@ class VectorStore:
             meta = metadatas or [{"source": source, "chunk_index": i} for i in range(len(chunks))]
 
             # print(len(chunks)) # 7699
+            all_vectors = []
             batch_size = 100
             for i in range(0,len(chunks),batch_size):
                 batch = chunks[i:i+batch_size]
-                vectors = await self.embedding_model.embedding_chunks_batch(batch)
+                batch_vectors = await self.embedding_model.embedding_chunks_batch(batch)
+                all_vectors.extend(batch_vectors)
+
+            chroma_vector_store_batch = 2500
+            for i in range(0,len(all_vectors),chroma_vector_store_batch):
+                 end = i + chroma_vector_store_batch
 
 
-            self.collection.upsert(
-                ids=ids,
-                documents=chunks,
-                embeddings=vectors,#type:ignore
-                metadatas=meta,#type:ignore
-            )
+                 self.collection.upsert(
+                    ids=ids[i:end],
+                    documents=chunks[i:end],
+                    embeddings=all_vectors[i:end],#type:ignore
+                    metadatas=meta[i:end],#type:ignore
+                     )
             return len(chunks)
         except Exception:
             logger.exception("Storing The Embedding Failed")
@@ -46,12 +53,26 @@ class VectorStore:
 
 
     async def search(self, query: str, n_results: int = 5):
-        try:
-            response = await self.embedding_model.embedding_human_query(query)
-            query_vector = list(response.embeddings[0].values)
+        # try:
+        #     response = await self.embedding_model.embedding_human_query(query)
+        #     query_vector = list(response.embeddings[0].values)
+        #     return self.collection.query(
+        #         query_embeddings=[query_vector],
+        #         n_results=n_results
+        #     )
+
+        try :
+            query_vector = await self.embedding_model.embedding_human_query(query)
+            print("DEBUG emb:", type(query_vector), getattr(query_vector, "shape", None), len(query_vector) if hasattr(query_vector, "__len__") else query_vector)
+            if not query_vector:
+              raise ValueError("embedding_human_query returned an empty vector")
+            if isinstance(query_vector[0],list):
+              query_vector = query_vector[0]
+            
             return self.collection.query(
                 query_embeddings=[query_vector],
-                n_results=n_results
+                n_results=n_results,
+                include=["documents", "metadatas", "distances"]
             )
 
 

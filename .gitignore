@@ -11,3 +11,6 @@ wheels/
 .env
 *.json.venv/
 .env
+
+src/islamic_agentic_rag/ingestion/data/retrieval/
+*.tar.gz

@@ -19,6 +19,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "python-docx>=1.2.0",
+    "sentence-transformers>=6.3.0",
     "typing-extensions>=4.16.0",
     "uvicorn>=0.58.0",
 ]
