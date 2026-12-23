@@ -1,5 +1,5 @@
 from islamic_agentic_rag.config.configrations import settings
-from islamic_agentic_rag.retrieval.embedding_sentence_transformer import LocalGemmaEmbeddingModel
+from islamic_agentic_rag.retrieval.embedding_sentence_transformer import BGEEmbeddingModel
 from islamic_agentic_rag.retrieval.document_loader import DocumentLoader
 from islamic_agentic_rag.retrieval.tashkel_normalizer import TashkeelNormalizer
 from islamic_agentic_rag.retrieval.vector_store import VectorStore
@@ -16,7 +16,7 @@ async def main():
 
     chunker = Chunker()
 
-    embedding_model = LocalGemmaEmbeddingModel()
+    embedding_model = BGEEmbeddingModel()
 
     vector_store = VectorStore(
         persist_directory=settings.RETRIEVAL_PERSIST_DIRECTORY,
