@@ -18,7 +18,8 @@ async def main() -> None:
         collection_name=COLLECTION_NAME,
     )
 
-    query = "قصة سيدنا يوسف عليه السلام مع إخوته"
+    query = "إدريس عليه السلام: ما الاسم الآخر لإدريس في النص، وفي أي سماء مرّ به النبي صلى الله عليه وسلم في حديث الإسراء؟"
+    print("Query : ",query)
     results = await store.search(query=query, n_results=3)
 
     ids = results["ids"][0]
@@ -32,7 +33,7 @@ async def main() -> None:
         print("ID:", ids[i])
         print("Distance:", distances[i])
         print("Metadata:", metas[i])
-        print("Text:", docs[i][:250])
+        print("Text:", docs[i][:1200])
 
 
 if __name__ == "__main__":
