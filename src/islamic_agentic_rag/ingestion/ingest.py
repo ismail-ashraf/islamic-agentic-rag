@@ -20,7 +20,7 @@ async def main():
 
     vector_store = VectorStore(
         persist_directory=settings.RETRIEVAL_PERSIST_DIRECTORY,
-        embedding_model=embedding_model
+        embedding_model=embedding_model,
     )
 
     try :
@@ -38,9 +38,9 @@ async def main():
         )
 
         lengths = [
-    len(c.page_content if hasattr(c, "page_content") else c)
-    for c in chunks
-]
+            len(c.page_content if hasattr(c, "page_content") else c)
+            for c in chunks
+        ]
         print(f"count: {len(lengths)} | min: {min(lengths)} | max: {max(lengths)} | avg: {sum(lengths) / len(lengths):.1f}")
         print("under 100 chars:", sum(1 for x in lengths if x < 100))
 

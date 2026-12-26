@@ -1,8 +1,8 @@
-
 import hashlib
 from typing import Any
 import chromadb
 import logging
+from islamic_agentic_rag.retrieval.reranker import Reranker
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +75,7 @@ class VectorStore:
                 include=["documents", "metadatas", "distances"]
             )
 
+            
 
         except Exception:
             logger.exception("Search Failed")

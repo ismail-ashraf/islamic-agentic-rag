@@ -1243,6 +1243,8 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-docx" },
     { name = "sentence-transformers" },
+    { name = "torch" },
+    { name = "transformers" },
     { name = "typing-extensions" },
     { name = "uvicorn" },
 ]
@@ -1261,6 +1263,8 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "python-docx", specifier = ">=1.2.0" },
     { name = "sentence-transformers", specifier = ">=6.3.0" },
+    { name = "torch", specifier = ">=2.16.0" },
+    { name = "transformers", specifier = ">=5.27.1" },
     { name = "typing-extensions", specifier = ">=4.16.0" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
