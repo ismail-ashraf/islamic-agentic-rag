@@ -5,6 +5,7 @@ from islamic_agentic_rag.retrieval.vector_store import VectorStore
 from islamic_agentic_rag.retrieval.embedding_sentence_transformer import (
     BGEEmbeddingModel,
 )
+from eval_dataset import EVAL_DATASET
 
 PERSIST_DIR = (
     "/content/islamic-agentic-rag/src/islamic_agentic_rag/ingestion/data/retrieval"
@@ -12,71 +13,6 @@ PERSIST_DIR = (
 COLLECTION_NAME = "stories_of_prophets"
 TOP_K = 3
 
-EVAL_DATASET = [
-    {
-        "id": "q01",
-        "expected_ids": [
-            "stories_of_prophets_75_eb9d957c0726",
-            "stories_of_prophets_78_0e16511bcf8d",
-        ],
-        "expected_chunks": [75, 78],
-        "question": "ما العلاقة بين إدريس وخنوخ بحسب المقاطع المستخرجة؟",
-    },
-    {
-        "id": "q02",
-        "expected_ids": ["stories_of_prophets_75_eb9d957c0726"],
-        "expected_chunks": [75],
-        "question": "ما الآية التي استُهل بها ذكر إدريس عليه السلام في النص؟",
-    },
-    {
-        "id": "q03",
-        "expected_ids": ["stories_of_prophets_76_7cfabc0fc5ef"],
-        "expected_chunks": [76],
-        "question": "بماذا رُبط قوله تعالى ورفعناه مكانا عليا في حديث الإسراء؟",
-    },
-    {
-        "id": "q04",
-        "expected_ids": ["stories_of_prophets_77_662ef583154b"],
-        "expected_chunks": [77],
-        "question": "ما الذي ذكره النص عن قول ابن أبي نجيح عن مجاهد في رفع إدريس؟",
-    },
-    {
-        "id": "q05",
-        "expected_ids": ["stories_of_prophets_64_492271aaf9f4"],
-        "expected_chunks": [64],
-        "question": "ماذا ذكر أهل التواريخ والسير عن موقف آدم من مقتل هابيل؟",
-    },
-    {
-        "id": "q06",
-        "expected_ids": ["stories_of_prophets_65_333d9441a3bc"],
-        "expected_chunks": [65],
-        "question": "من هو ابل بحسب المقطع المذكور؟",
-    },
-    {
-        "id": "q07",
-        "expected_ids": ["stories_of_prophets_74_87120eea4aee"],
-        "expected_chunks": [74],
-        "question": "ما المدينتان المذكورتان في المقطع رقم 74؟",
-    },
-    {
-        "id": "q08",
-        "expected_ids": ["stories_of_prophets_380_9bf44fa8befa"],
-        "expected_chunks": [380],
-        "question": "ما الخلاف المذكور في بداية قصة ذي الكفل؟",
-    },
-    {
-        "id": "q09",
-        "expected_ids": ["stories_of_prophets_675_f17cff43cb7e"],
-        "expected_chunks": [675],
-        "question": "في أي سورة ورد ذكر اليسع مع الأنبياء بحسب المقطع؟",
-    },
-    {
-        "id": "q10",
-        "expected_ids": ["stories_of_prophets_795_df1a1de21ee6"],
-        "expected_chunks": [795],
-        "question": "ما الصفة التي غلبت على يحيى عليه السلام في هذا المقطع؟",
-    },
-]
 
 
 async def main() -> None:
