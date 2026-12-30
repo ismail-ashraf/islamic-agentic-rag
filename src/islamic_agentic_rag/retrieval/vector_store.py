@@ -15,6 +15,8 @@ class VectorStore:
             metadata={"hnsw:space": "cosine"},
         )
 
+        self.collection_name = collection_name
+
 
     async def store(self, chunks: list[str], source: str = "stories_of_prophets", metadatas: list[dict[str, Any]] | None = None) -> int:
         try:
@@ -80,3 +82,7 @@ class VectorStore:
         except Exception:
             logger.exception("Search Failed")
             raise
+
+
+    def get_collection_name(self, collection_name:str | None=None)-> str:
+        return self.collection_name or collection_name

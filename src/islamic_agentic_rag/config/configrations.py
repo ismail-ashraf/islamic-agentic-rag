@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     DATA_FILE_PATH : str
     RETRIEVAL_PERSIST_DIRECTORY : str
 
+    ROUTER_NODE_GROQ_API_KEY : str
+    GRADE_NODE_GROQ_API_KEY : str
+    QUERY_REWRITE_GROQ_API_KEY : str
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding='utf-8',
