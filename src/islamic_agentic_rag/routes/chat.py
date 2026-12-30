@@ -109,8 +109,15 @@ async def send_messages_run(
         context=context,
     )
 
-    answer = result["messages"][-1].content
-    sources = result.get("sources")  
+    answer = result.get("answer")
+    if not answer and result.get("messages"):
+        last_msg = result["messages"][-1]
+        answer = getattr(last_msg, "content", None) or (
+            last_msg.get("content") if isinstance(last_msg, dict) else ""
+        )
+    answer = (answer or "").strip()
+
+    sources = result.get("sources")
 
     await msg_repo.create_message(
         conversation_id=conversation.id,
@@ -130,4 +137,5 @@ async def send_messages_run(
     return {
         "chat_id": conversation.id,
         "answer": answer,
+        "sources": sources,
     }

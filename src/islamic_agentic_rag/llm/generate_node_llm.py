@@ -32,10 +32,19 @@ class GroqGeneratorClient:
         parts = []
         for i, c in enumerate(chunks):
             if isinstance(c, dict):
-                text = c.get("text") or c.get("page_content") or ""
+                text = (
+                    c.get("document")
+                    or c.get("text")
+                    or c.get("page_content")
+                    or ""
+                )
                 meta = c.get("metadatas") or c.get("metadata") or {}
             else:
-                text = getattr(c, "page_content", str(c))
+                text = (
+                    getattr(c, "document", None)
+                    or getattr(c, "page_content", None)
+                    or str(c)
+                )
                 meta = getattr(c, "metadata", {}) or {}
             src = meta.get("source") or meta.get("book") or meta.get("surah") or ""
             header = f"[{i}] ({src})" if src else f"[{i}]"
@@ -85,6 +94,5 @@ class GroqGeneratorClient:
         }
         return answer, usage_record
 
-    
     async def close(self):
-        self.client.close()
+        await self.client.close()
