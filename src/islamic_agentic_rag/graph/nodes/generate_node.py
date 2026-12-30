@@ -30,7 +30,7 @@ async def generate_node(state: State, runtime: Runtime[RuntimeContext]) -> dict:
         if route == "retrieve" and not relevant_chunks:
             return {"answer": NO_SOURCES_MESSAGE}
 
-        generator_client = ctx.get("groq_generator_client")
+        generator_client = ctx.get("groq_generate_client")
         if generator_client is None:
             raise ValueError("groq_generator_client cannot be empty")
 

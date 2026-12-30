@@ -1,10 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-
-from islamic_agentic_rag.config.configrations import settings
-
 from islamic_agentic_rag.llm.genai_client import GenAIClient
-from islamic_agentic_rag.retrieval.embedding import EmbeddingModel
+from islamic_agentic_rag.retrieval.embedding_sentence_transformer import BGEEmbeddingModel
 from islamic_agentic_rag.retrieval.document_loader import DocumentLoader
 from islamic_agentic_rag.retrieval.tashkel_normalizer import TashkeelNormalizer
 from islamic_agentic_rag.retrieval.vector_store import VectorStore
@@ -12,6 +9,7 @@ from islamic_agentic_rag.retrieval.chunks import Chunker
 from islamic_agentic_rag.retrieval.retrieval import Retriever
 from islamic_agentic_rag.retrieval.reranker import Reranker
 from dotenv import load_dotenv
+from pathlib import Path
 
 from islamic_agentic_rag.llm.generate_node_llm import GroqGeneratorClient
 from islamic_agentic_rag.llm.query_rewriting_llm import GroqRewriterClient
@@ -24,7 +22,9 @@ from islamic_agentic_rag.graph.kernel import Kernel
 from islamic_agentic_rag.routes.chat import router as chat_router
 from islamic_agentic_rag.routes.users import router as user_router
 
-load_dotenv()
+load_dotenv(dotenv_path=Path("/content/islamic-agentic-rag/.env"), override=True)
+from islamic_agentic_rag.config.configrations import settings
+
 
 @asynccontextmanager
 async def lifespan(_:FastAPI):
@@ -39,10 +39,7 @@ async def lifespan(_:FastAPI):
 
     chunker = Chunker()
 
-    embedding_model = EmbeddingModel(
-        model_name=settings.EMBEDDING_MODEL_NAME,
-        api_key=settings.MODEL_API_KEY
-    )
+    embedding_model = BGEEmbeddingModel()
 
     vector_store = VectorStore(
         persist_directory=settings.RETRIEVAL_PERSIST_DIRECTORY,
@@ -88,7 +85,7 @@ async def lifespan(_:FastAPI):
         "groq_generate_client" : generator_client
     }
 
-    app.state.conttext = context
+    app.state.context = context
     app.state.kernel = kernel
 
     yield

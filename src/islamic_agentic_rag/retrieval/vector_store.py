@@ -17,6 +17,13 @@ class VectorStore:
 
         self.collection_name = collection_name
 
+        logger.info(
+            "VectorStore init | path=%s | collection=%s | count=%d",
+            persist_directory,
+            collection_name,
+            self.collection.count(),
+        )
+
 
     async def store(self, chunks: list[str], source: str = "stories_of_prophets", metadatas: list[dict[str, Any]] | None = None) -> int:
         try:

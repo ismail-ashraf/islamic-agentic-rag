@@ -10,8 +10,9 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL_NAME : str
 
     DATA_FILE_PATH : str
-    RETRIEVAL_PERSIST_DIRECTORY : str
-
+    RETRIEVAL_PERSIST_DIRECTORY : str = str(
+        BASE_DIR / "src" / "islamic_agentic_rag" / "ingestion" / "data" / "retrieval"
+    )
     ROUTER_NODE_GROQ_API_KEY : str
     GRADE_NODE_GROQ_API_KEY : str
     QUERY_REWRITE_GROQ_API_KEY : str
@@ -19,8 +20,13 @@ class Settings(BaseSettings):
 
     LANGSMITH_API_KEY : str
     LANGSMITH_PROJECT : str
+    LANGSMITH_ENDPOINT : str
 
     DB_URL : str
+
+    JWT_SECRET_KEY : str
+    JWT_ALGORITHM : str
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES : int
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

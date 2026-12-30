@@ -101,10 +101,11 @@ async def send_messages_run(
     }
     state_input = {
         "messages": [HumanMessage(content=body.message)],
+        "current_question": body.message,
     }
 
     result = await kernel.run(
-        state_input=state_input,
+        input_state=state_input,
         context=context,
     )
 

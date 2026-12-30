@@ -25,17 +25,17 @@ class Retriever:
       ids = raw["ids"][0]
       distances = raw["distances"][0]
 
-      ranked = self.reranker.reranking(query=query, retrieved_docs=docs)
+      ranked = self.reranker.reranking(query=query, retrieved_docs=docs, top_k=n_results)
 
       return [
         {
-          "id": ids[idx],
-          "document": doc,
-          "metadata": metas[idx],
-          "distance": distances[idx],
-          "rerank_score": score,
+          "id": ids[item["index"]],
+          "document": item["document"],
+          "metadata": metas[item["index"]],
+          "distance": distances[item["index"]],
+          "rerank_score": item["score"],
         }
-        for score, idx, doc in ranked[:n_results]
+        for item in ranked[:n_results]
       ]
     
     except Exception:
