@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     ROUTER_NODE_GROQ_API_KEY : str
     GRADE_NODE_GROQ_API_KEY : str
     QUERY_REWRITE_GROQ_API_KEY : str
+    GENERATE_NODE_GROQ_API_KEY : str
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
