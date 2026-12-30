@@ -20,6 +20,9 @@ from islamic_agentic_rag.llm.router_node_llm import GroqRouterClient
 from islamic_agentic_rag.graph.builder import GraphBuilder
 from islamic_agentic_rag.graph.kernel import Kernel
 
+from islamic_agentic_rag.routes.chat import router as chat_router
+from islamic_agentic_rag.routes.users import router as user_router
+
 load_dotenv()
 
 @asynccontextmanager
@@ -95,3 +98,5 @@ async def lifespan(_:FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(chat_router)
+app.include_router(user_router)

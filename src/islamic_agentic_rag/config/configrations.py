@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     LANGSMITH_API_KEY : str
     LANGSMITH_PROJECT : str
 
+    DB_URL : str
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding='utf-8',
