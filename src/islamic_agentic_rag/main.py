@@ -10,6 +10,7 @@ from islamic_agentic_rag.retrieval.tashkel_normalizer import TashkeelNormalizer
 from islamic_agentic_rag.retrieval.vector_store import VectorStore
 from islamic_agentic_rag.retrieval.chunks import Chunker
 from islamic_agentic_rag.retrieval.retrieval import Retriever
+from islamic_agentic_rag.retrieval.reranker import Reranker
 from dotenv import load_dotenv
 
 from islamic_agentic_rag.llm.generate_node_llm import GroqGeneratorClient
@@ -48,8 +49,12 @@ async def lifespan(_:FastAPI):
         embedding_model=embedding_model
     )
 
-    retriever = Retriever()
+    reranker = Reranker()
 
+    retriever = Retriever(
+        vector_store=vector_store,
+        reranker=reranker
+    )
 
     router_client = GroqRouterClient(
         api_key=settings.ROUTER_NODE_GROQ_API_KEY
