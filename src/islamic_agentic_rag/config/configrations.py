@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     QUERY_REWRITE_GROQ_API_KEY : str
     GENERATE_NODE_GROQ_API_KEY : str
 
+    LANGSMITH_API_KEY : str
+    LANGSMITH_PROJECT : str
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding='utf-8',

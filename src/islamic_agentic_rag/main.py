@@ -1,13 +1,26 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+
 from islamic_agentic_rag.config.configrations import settings
+
 from islamic_agentic_rag.llm.genai_client import GenAIClient
 from islamic_agentic_rag.retrieval.embedding import EmbeddingModel
 from islamic_agentic_rag.retrieval.document_loader import DocumentLoader
 from islamic_agentic_rag.retrieval.tashkel_normalizer import TashkeelNormalizer
 from islamic_agentic_rag.retrieval.vector_store import VectorStore
 from islamic_agentic_rag.retrieval.chunks import Chunker
+from islamic_agentic_rag.retrieval.retrieval import Retriever
+from dotenv import load_dotenv
 
+from islamic_agentic_rag.llm.generate_node_llm import GroqGeneratorClient
+from islamic_agentic_rag.llm.query_rewriting_llm import GroqRewriterClient
+from islamic_agentic_rag.llm.grade_node_llm import GroqGraderClient
+from islamic_agentic_rag.llm.router_node_llm import GroqRouterClient
+
+from islamic_agentic_rag.graph.builder import GraphBuilder
+from islamic_agentic_rag.graph.kernel import Kernel
+
+load_dotenv()
 
 @asynccontextmanager
 async def lifespan(_:FastAPI):
@@ -32,10 +45,53 @@ async def lifespan(_:FastAPI):
         embedding_model=embedding_model
     )
 
+    retriever = Retriever()
+
+
+    router_client = GroqRouterClient(
+        api_key=settings.ROUTER_NODE_GROQ_API_KEY
+    )
+
+    grade_client = GroqGraderClient(
+        api_key=settings.GRADE_NODE_GROQ_API_KEY
+    )
+
+    rewriter_client = GroqRewriterClient(
+        api_key=settings.QUERY_REWRITE_GROQ_API_KEY
+    )
+
+    generator_client = GroqGeneratorClient(
+        api_key=settings.GENERATE_NODE_GROQ_API_KEY
+    )
+
+    graph_builder = GraphBuilder()
+
+    compiled_graph = graph_builder.build()
+
+    kernel = Kernel(
+        graph=compiled_graph
+    )
+
+    context = {
+        "retriever" : retriever,
+        "groq_router_client" : router_client,
+        "groq_grade_client" : grade_client,
+        "groq_query_rewrite_client" : rewriter_client,
+        "groq_generate_client" : generator_client
+    }
+
+    app.state.conttext = context
+    app.state.kernel = kernel
+
     yield
 
     llm_client.close()
     embedding_model.close()
+
+    await router_client.close()
+    await grade_client.close()
+    await rewriter_client.close()
+    await generator_client.close()
 
 
 app = FastAPI(lifespan=lifespan)

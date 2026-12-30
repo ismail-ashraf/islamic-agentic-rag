@@ -84,3 +84,7 @@ class GroqGeneratorClient:
             "total_tokens": getattr(usage, "total_tokens", 0),
         }
         return answer, usage_record
+
+    
+    async def close(self):
+        self.client.close()

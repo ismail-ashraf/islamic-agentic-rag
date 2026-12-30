@@ -49,3 +49,7 @@ class GroqRewriterClient:
             "total_tokens": getattr(usage, "total_tokens", 0),
         }
         return rewritten, usage_record
+
+    
+    async def close(self):
+        self.client.close()
