@@ -68,7 +68,6 @@ async def get_chat(
         "created_at": conversation.created_at
     }
 
-
 # Agent without streaming
 @router.post("/chats/{chat_id}/run")
 async def send_messages_run(

@@ -6,6 +6,9 @@ import chromadb
 
 logger = logging.getLogger(__name__)
 
+EMBED_BATCH_SIZE = 100
+UPSERT_BATCH_SIZE = 2500
+
 
 class VectorStore:
     def __init__(
@@ -14,20 +17,31 @@ class VectorStore:
         embedding_model,
         collection_name: str = "stories_of_prophets",
     ):
-        self.client = chromadb.PersistentClient(path=persist_directory)
+        client = chromadb.PersistentClient(path=persist_directory)
         self.embedding_model = embedding_model
-        self.collection = self.client.get_or_create_collection(
+        self.collection_name = collection_name
+        self.collection = client.get_or_create_collection(
             name=collection_name,
             metadata={"hnsw:space": "cosine"},
         )
-        self.collection_name = collection_name
-
         logger.info(
-            "VectorStore init | path=%s | collection=%s | count=%d",
+            "VectorStore ready | path=%s | collection=%s | count=%d",
             persist_directory,
             collection_name,
             self.collection.count(),
         )
+
+    def _build_ids(self, chunks: list[str], source: str, ids: list[str] | None) -> list[str]:
+        if ids is not None:
+            if len(ids) != len(chunks):
+                raise ValueError("ids length must match chunks length")
+            return ids
+
+        # Hash each chunk so re-ingesting the same text keeps a stable ID.
+        return [
+            f"{source}_{i}_{hashlib.sha256(f'{i}:{chunk}'.encode()).hexdigest()[:12]}"
+            for i, chunk in enumerate(chunks)
+        ]
 
     async def store(
         self,
@@ -36,43 +50,32 @@ class VectorStore:
         metadatas: list[dict[str, Any]] | None = None,
         ids: list[str] | None = None,
     ) -> int:
+        if not chunks:
+            raise ValueError("chunks must not be empty")
+
         try:
-            if not chunks:
-                raise ValueError("chunks must not be empty")
+            doc_ids = self._build_ids(chunks, source, ids)
+            meta = metadatas or [{"source": source, "chunk_index": i} for i in range(len(chunks))]
 
-            if ids is not None:
-                if len(ids) != len(chunks):
-                    raise ValueError("ids length must match chunks length")
-                doc_ids = ids
-            else:
-                doc_ids = [
-                    f"{source}_{i}_{hashlib.sha256(f'{i}:{c}'.encode()).hexdigest()[:12]}"
-                    for i, c in enumerate(chunks)
-                ]
+            # 1. Embed chunks in smaller batches to avoid memory spikes.
+            vectors = []
+            for start in range(0, len(chunks), EMBED_BATCH_SIZE):
+                batch = chunks[start : start + EMBED_BATCH_SIZE]
+                vectors.extend(await self.embedding_model.embedding_chunks_batch(batch))
 
-            meta = metadatas or [
-                {"source": source, "chunk_index": i} for i in range(len(chunks))
-            ]
-
-            all_vectors = []
-            batch_size = 100
-            for i in range(0, len(chunks), batch_size):
-                batch = chunks[i : i + batch_size]
-                batch_vectors = await self.embedding_model.embedding_chunks_batch(batch)
-                all_vectors.extend(batch_vectors)
-
-            chroma_batch = 2500
-            for i in range(0, len(all_vectors), chroma_batch):
-                end = i + chroma_batch
+            # 2. Upsert into Chroma in chunks so large collections don't time out.
+            for start in range(0, len(vectors), UPSERT_BATCH_SIZE):
+                end = start + UPSERT_BATCH_SIZE
                 self.collection.upsert(
-                    ids=doc_ids[i:end],
-                    documents=chunks[i:end],
-                    embeddings=all_vectors[i:end],  # type: ignore[arg-type]
-                    metadatas=meta[i:end],  # type: ignore[arg-type]
+                    ids=doc_ids[start:end],
+                    documents=chunks[start:end],
+                    embeddings=vectors[start:end],  # type: ignore[arg-type]
+                    metadatas=meta[start:end],  # type: ignore[arg-type]
                 )
+
             return len(chunks)
         except Exception:
-            logger.exception("Storing The Embedding Failed")
+            logger.exception("Storing the embeddings failed")
             raise
 
     async def search(
@@ -82,23 +85,25 @@ class VectorStore:
         where: dict[str, Any] | None = None,
     ):
         try:
-            query_vector = await self.embedding_model.embedding_human_query(query)
-            if not query_vector:
+            vector = await self.embedding_model.embedding_human_query(query)
+            if not vector:
                 raise ValueError("embedding_human_query returned an empty vector")
-            if isinstance(query_vector[0], list):
-                query_vector = query_vector[0]
 
-            query_kwargs: dict[str, Any] = {
-                "query_embeddings": [query_vector],
+            # Some embedding wrappers return [[...]] instead of [...].
+            if isinstance(vector[0], list):
+                vector = vector[0]
+
+            params: dict[str, Any] = {
+                "query_embeddings": [vector],
                 "n_results": n_results,
                 "include": ["documents", "metadatas", "distances"],
             }
             if where:
-                query_kwargs["where"] = where
+                params["where"] = where
 
-            return self.collection.query(**query_kwargs)
+            return self.collection.query(**params)
         except Exception:
-            logger.exception("Search Failed")
+            logger.exception("Search failed")
             raise
 
     def get_collection_name(self) -> str:

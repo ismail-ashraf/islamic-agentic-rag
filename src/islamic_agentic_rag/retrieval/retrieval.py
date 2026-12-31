@@ -7,6 +7,12 @@ from islamic_agentic_rag.retrieval.vector_store import VectorStore
 logger = logging.getLogger(__name__)
 
 
+def _first_batch(raw: dict[str, Any], key: str) -> list[Any]:
+    """Chroma returns lists per query (e.g. [[...]]); grab the first query's items."""
+    batches = raw.get(key) or []
+    return batches[0] if batches else []
+
+
 class Retriever:
     def __init__(self, vector_store: VectorStore, reranker: Reranker) -> None:
         self.vector_store = vector_store
@@ -20,6 +26,7 @@ class Retriever:
         where: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         try:
+            # 1. Fetch more candidates than needed so the reranker has better choices.
             fetch_k = max(n_results, candidate_k)
             raw = await self.vector_store.search(
                 query=query,
@@ -27,35 +34,36 @@ class Retriever:
                 where=where,
             )
 
-            docs_batch = raw.get("documents") or []
-            if not docs_batch or not docs_batch[0]:
+            documents = _first_batch(raw, "documents")
+            if not documents:
                 return []
 
-            docs = docs_batch[0]
-            metas = (raw.get("metadatas") or [[]])[0]
-            ids = (raw.get("ids") or [[]])[0]
-            distances = (raw.get("distances") or [[]])[0]
+            metadatas = _first_batch(raw, "metadatas")
+            ids = _first_batch(raw, "ids")
+            distances = _first_batch(raw, "distances")
 
+            # 2. Re-score and order the retrieved documents for the query.
             ranked = self.reranker.reranking(
                 query=query,
-                retrieved_docs=docs,
+                retrieved_docs=documents,
                 top_k=n_results,
             )
 
+            # 3. Combine each ranked match with its original ID, metadata, and scores.
             results: list[dict[str, Any]] = []
             for item in ranked[:n_results]:
                 idx = item["index"]
-                if not (0 <= idx < len(docs)):
+                if idx < 0 or idx >= len(documents):
                     continue
-                results.append(
-                    {
-                        "id": ids[idx] if idx < len(ids) else None,
-                        "document": item.get("document", docs[idx]),
-                        "metadata": (metas[idx] if idx < len(metas) else None) or {},
-                        "distance": distances[idx] if idx < len(distances) else None,
-                        "rerank_score": item.get("score"),
-                    }
-                )
+
+                results.append({
+                    "id": ids[idx] if idx < len(ids) else None,
+                    "document": item.get("document", documents[idx]),
+                    "metadata": metadatas[idx] if idx < len(metadatas) and metadatas[idx] else {},
+                    "distance": distances[idx] if idx < len(distances) else None,
+                    "rerank_score": item.get("score"),
+                })
+
             return results
         except Exception:
             logger.exception("Retrieve Failed")

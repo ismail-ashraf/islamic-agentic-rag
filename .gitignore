@@ -14,3 +14,6 @@ wheels/
 
 src/islamic_agentic_rag/ingestion/data/retrieval/
 *.tar.gz
+
+tests
+/home/ismail-ashraf/PycharmProjects/islamic-agentic-rag/قصص_الانبياء_منقح.docx
