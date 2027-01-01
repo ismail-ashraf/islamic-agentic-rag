@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    direction: rtl;
+    background-color: #f6f4ef;
+    color: #162420;
+    font-family: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  }
+}

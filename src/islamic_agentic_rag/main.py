@@ -21,10 +21,11 @@ from islamic_agentic_rag.graph.kernel import Kernel
 
 from islamic_agentic_rag.routes.chat import router as chat_router
 from islamic_agentic_rag.routes.users import router as user_router
+from fastapi.middleware.cors import CORSMiddleware
 
-load_dotenv(dotenv_path=Path("/content/islamic-agentic-rag/.env"), override=True)
 from islamic_agentic_rag.config.configrations import settings
 
+load_dotenv(dotenv_path=Path("/content/islamic-agentic-rag/.env"), override=True)
 
 @asynccontextmanager
 async def lifespan(_:FastAPI):
@@ -102,3 +103,11 @@ async def lifespan(_:FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(chat_router)
 app.include_router(user_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
